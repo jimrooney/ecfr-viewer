@@ -10,6 +10,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
+try:
+    from . import advisories
+except ImportError:  # running as python scripts/update.py
+    import advisories
+
 # Edit this list to add or drop parts: (CFR title, part, short name shown in the viewer)
 PARTS = [
     (14, "1", "Definitions and abbreviations"),
@@ -17,6 +22,7 @@ PARTS = [
     (14, "61", "Pilot and instructor certification"),
     (14, "68", "BasicMed"),
     (14, "91", "General operating and flight rules"),
+    (14, "119", "Air carrier and commercial operator certification"),
     (14, "141", "Pilot schools"),
     (49, "830", "NTSB accident reporting"),
 ]
@@ -238,9 +244,23 @@ def write(parsed, dates, note=None):
         file = f"{part}-{hashlib.sha256(data).hexdigest()[:10]}.json"
         blobs[file] = data
         entries.append({"title": title, "n": part, "name": name, "h": nd["h"], "u": nd["u"], "file": file, "sections": c})
+    # AC refresh is independent of eCFR: a failed PDF or missing pdftotext
+    # must not prevent a valid regulation update or remove the previous ACs.
+    ac = old.get("advisories")
+    try:
+        ac, data = advisories.build(fetch)
+        blobs[ac["file"]] = data
+    except Exception as e:
+        print(f"Advisory circulars not refreshed: {e}", file=sys.stderr)
+        if ac and (OUT / ac["file"]).is_file():
+            blobs[ac["file"]] = (OUT / ac["file"]).read_bytes()
+        else:
+            ac = None
     for file, data in blobs.items():
         (OUT / file).write_bytes(data)
     index = {"asOf": min(dates.values()), "checked": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "parts": entries}
+    if ac:
+        index["advisories"] = ac
     if note:
         index["note"] = note
     index_file.write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", "utf-8")
