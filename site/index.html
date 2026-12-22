@@ -47,7 +47,8 @@ details:not([open])>summary .rest{display:none}
 details:not([open])>summary .short::after{content:" …";color:var(--dim)}
 details:not([open])>summary .cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .text .target{background:var(--mark)}
-.text .target i,.text i:has(mark){color:var(--ink)}
+.key{color:var(--it);font-weight:650}
+.text .target i,.text i:has(mark),.target .key,.key:has(mark){color:var(--ink)}
 .l1{margin-left:1.2em!important}.l2{margin-left:2.4em!important}.l3{margin-left:3.6em!important}.l4{margin-left:4.6em!important}.l5{margin-left:5.6em!important}
 #crumb{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;height:44px;padding:0 max(12px,calc(50vw - 434px));background:var(--bg);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
 #crumb button{flex:none;height:44px;padding:0 5px;border:0;background:none;color:var(--blue);font-size:16px;font-weight:650}
@@ -217,7 +218,7 @@ function open(n){
   else{
     const box=make('div',{className:'text'});
     box.innerHTML=n.x||'<p>[Reserved]</p>'; // our own converter wrote this: a fixed set of tags, everything else escaped
-    shape(box,n);crossLink(box);
+    shape(box,n);crossLink(box);keyWords(box);
     const folds=box.querySelectorAll('details');
     if(n.id==='s1-1')n.clear=glossaryTools(box);
     else if(folds.length){
@@ -253,6 +254,16 @@ function crossLink(box){
       if(!byId.has(id)||!/§[^.;:]*(?:\d\.\d[^.;:]*)*$/.test(t.data.slice(0,m.index)))continue;
       out.push(t.data.slice(at,m.index),make('a',{href:'#'+id+m[2],textContent:m[0]}));at=m.index+m[0].length;
     }
+    if(out.length)t.replaceWith(...out,t.data.slice(at));
+  }
+}
+// Words the regs use on purpose. Longer phrases come first; "may" is lower case only, so the month is left alone.
+const KEYS=/\b(?:[Nn]o (?:person|pilot)s?|(?:[Dd]oes|[Dd]o) not apply(?: to)?|(?:[Mm]ay|[Mm]ust|[Ss]hall) not|may|[Mm]ust|[Ss]hall)\b/g;
+function keyWords(box){
+  for(const t of textNodes(box)){
+    if(t.parentElement.closest('i,a,.cita,.lab'))continue;
+    const out=[];let at=0;
+    for(const m of t.data.matchAll(KEYS)){out.push(t.data.slice(at,m.index),make('span',{className:'key',textContent:m[0]}));at=m.index+m[0].length}
     if(out.length)t.replaceWith(...out,t.data.slice(at));
   }
 }
