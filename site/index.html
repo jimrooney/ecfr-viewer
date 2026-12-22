@@ -31,6 +31,14 @@ main{max-width:892px;margin:auto;padding:0 16px 60px}
 .section>.row[aria-expanded=true],.appendix>.row[aria-expanded=true]{position:sticky;top:var(--top,104px);z-index:2;font-weight:600}
 .kids{margin-left:3px;padding-left:14px;border-left:2px solid var(--line)}
 .text{padding:4px 0 18px 18px;border-bottom:1px solid var(--line);overflow-wrap:break-word}
+.fold-all{display:block;margin:8px 0 10px auto;padding:7px 12px;background:var(--bg);color:var(--blue);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:15px;cursor:pointer}
+.text summary{list-style:none;position:relative;max-width:70ch;padding:10px 0 10px 22px;cursor:pointer;color:var(--blue);border-bottom:1px solid var(--line)}
+.text summary::-webkit-details-marker{display:none}
+.text summary::before{content:"";position:absolute;top:1.05em;left:2px;width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.text details[open]>summary::before{transform:translateY(-2px) rotate(45deg);border-color:var(--mag)}
+.text details[open]>summary{color:var(--ink)}
+.text:has(details)>p:not(.off,.cita),.text details>p{padding-left:22px}
+.text .target{background:var(--mark)}
 .text p{margin:10px 0;max-width:70ch}.l1{margin-left:1.2em!important}.l2{margin-left:2.4em!important}.l3{margin-left:3.6em!important}.l4{margin-left:4.6em!important}.l5{margin-left:5.6em!important}
 .note{margin:12px 0;padding:2px 12px;border:1px solid var(--line);border-radius:6px;font-size:16px}
 .cita{font-size:14px;color:var(--dim)}h4,h5{margin:18px 0 6px;font-size:17px}
@@ -113,6 +121,15 @@ function open(n){
     const box=make('div',{className:'text'});
     box.innerHTML=n.x||'<p>[Reserved]</p>'; // our own converter wrote this: a fixed set of tags, everything else escaped
     crossLink(box);
+    const folds=box.querySelectorAll('details');
+    if(folds.length){
+      const all=make('button',{type:'button',className:'fold-all'});
+      const expanded=()=>!box.querySelector('details:not([open])');
+      const label=()=>{all.textContent=expanded()?'Collapse paragraphs':'Expand all paragraphs'};
+      all.onclick=()=>{const state=!expanded();for(const fold of folds)fold.open=state;label()};
+      box.addEventListener('toggle',label,true);
+      label();box.prepend(all);
+    }
     const a=make('a',{href:n.u,target:'_blank',rel:'noopener',textContent:'Official text on ecfr.gov'});
     box.append(make('p',{className:'off'},a));
     n.el.append(box);
@@ -133,29 +150,52 @@ function crossLink(box){
     if(!/\d\.\d/.test(t.data)||t.parentNode.closest('a'))continue;
     const ctx=/§/.test(t.data);if(!ctx)continue;
     const out=[];let at=0;
-    for(const m of t.data.matchAll(/\b\d{1,3}\.\d{1,4}[a-z]?\b/g)){
-      const id='s'+m[0].replace('.','-');
+    for(const m of t.data.matchAll(/\b(\d{1,3}\.\d{1,4}[a-z]?)\b((?:\(\w+\))*)/g)){
+      const id='s'+m[1].replace('.','-');
       if(!byId.has(id)||!/§[^.;:]*(?:\d\.\d[^.;:]*)*$/.test(t.data.slice(0,m.index)))continue;
-      out.push(t.data.slice(at,m.index),make('a',{href:'#'+id,textContent:m[0]}));at=m.index+m[0].length;
+      out.push(t.data.slice(at,m.index),make('a',{href:'#'+id+m[2],textContent:m[0]}));at=m.index+m[0].length;
     }
     if(out.length)t.replaceWith(...out,t.data.slice(at));
   }
 }
-function unmark(){document.querySelectorAll('mark').forEach(m=>{const p=m.parentNode;m.replaceWith(m.textContent);p.normalize()})}
+function unmark(){
+  tree.querySelectorAll('.target').forEach(e=>e.classList.remove('target'));
+  tree.querySelectorAll('mark').forEach(m=>{const p=m.parentNode;m.replaceWith(m.textContent);p.normalize()});
+}
+function unfold(el){
+  for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+}
+function paragraph(box,path){
+  let parent=box,hit;
+  for(const m of path.matchAll(/\(\w+\)/g)){
+    if(hit && hit.tagName!=='SUMMARY')return null;
+    const rows=[...parent.querySelectorAll(':scope > p, :scope > details > summary')];
+    hit=rows.find(e=>e.textContent.trimStart().startsWith(m[0]));
+    if(!hit)return null;
+    parent=hit.parentElement;
+  }
+  if(hit){unfold(hit);hit.classList.add('target')}
+  return hit;
+}
 function mark(box){
   if(!terms.length)return null;
   const re=new RegExp(terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gi');
   for(const t of textNodes(box)){
+    if(t.parentElement.closest('button,.off'))continue;
     const out=[];let at=0;
     for(const m of t.data.matchAll(re)){out.push(t.data.slice(at,m.index),make('mark',{textContent:m[0]}));at=m.index+m[0].length}
     if(out.length)t.replaceWith(...out,t.data.slice(at));
   }
-  const all=[...box.querySelectorAll('p,tr')],score=p=>{const s=p.textContent.toLowerCase();return terms.filter(t=>s.includes(t)).length};
+  for(const m of box.querySelectorAll('mark'))unfold(m);
+  const all=[...box.querySelectorAll('summary,p:not(.off),tr')],score=p=>{const s=p.textContent.toLowerCase();return terms.filter(t=>s.includes(t)).length};
   let best=null,top=0;for(const p of all){const s=score(p);if(s>top){top=s;best=p}}
   return best;
 }
 async function reveal(id){
-  id=decodeURIComponent(id);if(/^\d/.test(id))id='s'+id.replace(/[^A-Za-z0-9]+/g,'-');
+  id=decodeURIComponent(id);
+  const suffix=id.match(/(?:\(\w+\))+$/)?.[0]||'';
+  if(suffix)id=id.slice(0,-suffix.length);
+  if(/^\d/.test(id))id='s'+id.replace(/[^A-Za-z0-9]+/g,'-');
   const pn=(id.match(/^(?:s|part-|p)(\d+)/)||[])[1],p=parts.find(p=>p.n===pn);
   if(!p)return;
   try{await load(p);await loadAll().catch(()=>{})}catch{return say('That part could not be loaded. Check your connection and try again.')}
@@ -163,7 +203,8 @@ async function reveal(id){
   showTree();unmark();
   const path=[];for(let m=n;m;m=m.up||(m!==byId.get('part-'+pn)?byId.get('part-'+pn):null))path.unshift(m);
   path.forEach(open);
-  const hit=n.x!==undefined?mark(n.el.children[1]):null;terms=[];
+  const box=n.el.children[1];
+  const hit=n.x!==undefined?(suffix?paragraph(box,suffix):mark(box)):null;terms=[];
   const gap=document.querySelector('header').offsetHeight;
   const y=e=>e.getBoundingClientRect().top+scrollY-gap;
   scrollTo(0,hit?y(hit)-n.el.firstChild.offsetHeight-12:y(n.el));
@@ -171,7 +212,7 @@ async function reveal(id){
 }
 
 // ---- search
-const plain=n=>n.s??=(()=>{const d=new DOMParser().parseFromString(n.x.replace(/<\/(p|td|th|h4|h5|caption)>/g,' $&'),'text/html');d.querySelectorAll('.cita').forEach(e=>e.remove());return d.body.textContent.replace(/\s+/g,' ')})();
+const plain=n=>n.s??=(()=>{const d=new DOMParser().parseFromString(n.x.replace(/<\/(summary|p|td|th|h4|h5|caption)>/g,' $&'),'text/html');d.querySelectorAll('.cita').forEach(e=>e.remove());return d.body.textContent.replace(/\s+/g,' ')})();
 let run=0;
 function showTree(){hits.hidden=true;tree.hidden=false}
 async function search(){
@@ -197,17 +238,23 @@ async function search(){
   const shown=res.slice(0,80);
   hits.replaceChildren(make('p',{id:'n',textContent:(res.length?`${res.length} section${res.length>1?'s':''} found`+(res.length>80?', best 80 shown':''):'Nothing found. Try fewer words, or a section number.')+(missing?' Some parts could not be loaded, so this may be incomplete.':'')}),
     ...shown.map(([s,n])=>{
-      const a=make('a',{href:'#'+n.id},make('b',{textContent:n.t==='section'?'§ '+n.n+' ':''}),n.h);
+      const id=n.id+(s===1000?q.value.trim().match(/(?:\(\w+\))+$/)?.[0]||'':'');
+      const a=make('a',{href:'#'+id},make('b',{textContent:n.t==='section'?'§ '+n.n+' ':''}),n.h);
       const t=plain(n),low=t.toLowerCase();let i=low.indexOf(raw);if(i<0)i=Math.max(0,...words.slice(0,1).map(w=>low.indexOf(w)));
       const from=i<60?0:t.indexOf(' ',i-50)+1;
       a.append(make('p',{textContent:(from?'… ':'')+t.slice(from,from+150).trim()+(t.length>from+150?' …':'')}));
-      a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();terms=s>=500?[]:words;if(location.hash!=='#'+n.id)history.pushState(null,'','#'+n.id);reveal(n.id)};
+      a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();terms=s>=500?[]:words;if(location.hash!=='#'+id)history.pushState(null,'','#'+id);reveal(id)};
       return a}));
   tree.hidden=true;hits.hidden=false;scrollTo(0,0);
 }
 let wait;q.oninput=()=>{clearTimeout(wait);wait=setTimeout(search,180)};
 $('f').onsubmit=e=>{e.preventDefault();clearTimeout(wait);search();q.blur()};
-$('shut').onclick=()=>{q.value='';run++;showTree();unmark();for(const n of byId.values())if(n.el)close(n);history.replaceState(null,'',location.pathname+location.search);scrollTo(0,0)};
+$('shut').onclick=()=>{
+  clearTimeout(wait);q.value='';run++;showTree();unmark();
+  for(const d of tree.querySelectorAll('details[open]'))d.open=false;
+  for(const n of byId.values())if(n.el)close(n);
+  history.replaceState(null,'',location.pathname+location.search);scrollTo(0,0);
+};
 addEventListener('hashchange',()=>reveal(location.hash.slice(1)));
 addEventListener('popstate',()=>{if(location.hash)reveal(location.hash.slice(1))});
 document.addEventListener('click',e=>{const a=e.target.closest('.text a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();reveal(a.hash.slice(1))}});

@@ -50,21 +50,20 @@ BEFORE = {"v": "iv", "x": "ix"}
 
 def markers(p):
     """Leading paragraph marks, including '(a) <i>Heading.</i> (1) ...'."""
-    out, pos = [], 0
+    pos = 0
     while True:
         m = MARK.match(p, pos)
         if not m:
-            h = re.compile(r"<i>[^<]*</i>[\s.\u2014\u2013-]*").match(p, pos) if out and pos else None
+            h = re.compile(r"<i>[^<]*</i>[\s.\u2014\u2013-]*").match(p, pos) if pos else None
             m = MARK.match(p, h.end()) if h else None
             if not m:
-                return out
-        out.append((bool(m[1]), m[2]))
+                return
+        yield m
         pos = m.end()
 
 
 def levels(paras):
-    marks = [markers(p) for p in paras]
-    flat = [(i, it, v) for i, ms in enumerate(marks) for it, v in ms]
+    flat = [(i, bool(m[1]), m[2]) for i, p in enumerate(paras) for m in markers(p)]
     result, last, lvl = [0] * len(paras), {}, 0
     seen = set()
     for k, (i, it, v) in enumerate(flat):
@@ -139,10 +138,39 @@ def conv(el):
 
 
 def body(els):
-    """Convert a run of block elements, marking top-level paragraphs with their depth."""
-    done = [(e.tag.upper() == "P", conv(e)) for e in els]
-    lv = levels([h[3:-4] if p else "" for p, h in done])
-    return "".join(f'<p class="l{n}">{h[3:]}' if p and n else h for (p, h), n in zip(done, lv))
+    """Fold only paragraphs with children. A table belongs to the paragraph introducing it."""
+    blocks = []
+    for el in els:
+        h = conv(el)
+        text = h[3:-4] if el.tag.upper() == "P" else ""
+        starts = [m.start() for m in markers(text)]
+        if starts:
+            # A heading and its first child can share one XML paragraph.
+            for a, b in zip(starts, starts[1:] + [len(text)]):
+                blocks.append(("paragraph", text[a:b]))
+        else:
+            blocks.append(("table" if h.lstrip().startswith('<div class="scroll">') else "other", h))
+
+    depths = levels([s if kind == "paragraph" else "" for kind, s in blocks])
+    out, parents = [], []
+    for i, (kind, s) in enumerate(blocks):
+        if kind == "table":
+            out.append(s)
+            continue
+        depth = depths[i]
+        while parents and parents[-1] >= depth:
+            out.append("</details>")
+            parents.pop()
+        if kind != "paragraph":
+            out.append(s)
+            continue
+        cls = f' class="l{depth}"' if depth else ""
+        if i+1 < len(blocks) and (depths[i+1] > depth or blocks[i+1][0] == "table"):
+            out.append(f"<details><summary{cls}>{s}</summary>")
+            parents.append(depth)
+        else:
+            out.append(f"<p{cls}>{s}</p>")
+    return "".join(out) + "</details>" * len(parents)
 
 
 def official(el, title, part, kind, n):

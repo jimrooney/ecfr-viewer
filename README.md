@@ -3,6 +3,12 @@
 Collapsible, searchable copy of the regs pilots use: 14 CFR 1, 43, 61, 68, 91, 141 and 49 CFR 830 (NTSB).
 Standalone site with no build step and no dependencies.
 
+Tap a paragraph with a chevron to show its subparagraphs or table. **Expand all paragraphs** opens
+the entire section. **Collapse all** resets the whole tree. Word searches open matching branches,
+and a citation such as `91.213(d)(2)(ii)` opens and highlights that paragraph.
+
+Run the converter tests from the repository root with `python -m unittest scripts.test_update`.
+
 ## First-time setup
 
 1. Create a **public** GitHub repo named `ecfr-viewer`, default branch `main`. Don't push yet.
