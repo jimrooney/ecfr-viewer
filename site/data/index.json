@@ -1,0 +1,69 @@
+{
+ "asOf": "2026-12-18",
+ "checked": "2026-12-22",
+ "parts": [
+  {
+   "title": 14,
+   "n": "1",
+   "name": "Definitions and abbreviations",
+   "h": "PART 1—DEFINITIONS AND ABBREVIATIONS",
+   "u": "https://www.ecfr.gov/current/title-14/part-1",
+   "file": "1-af7bf63191.json",
+   "sections": 3
+  },
+  {
+   "title": 14,
+   "n": "43",
+   "name": "Maintenance and alterations",
+   "h": "PART 43—MAINTENANCE, PREVENTIVE MAINTENANCE, REBUILDING, AND ALTERATION",
+   "u": "https://www.ecfr.gov/current/title-14/part-43",
+   "file": "43-b4f49db697.json",
+   "sections": 13
+  },
+  {
+   "title": 14,
+   "n": "61",
+   "name": "Pilot and instructor certification",
+   "h": "PART 61—CERTIFICATION: PILOTS, FLIGHT INSTRUCTORS, AND GROUND INSTRUCTORS",
+   "u": "https://www.ecfr.gov/current/title-14/part-61",
+   "file": "61-681c1b2b02.json",
+   "sections": 149
+  },
+  {
+   "title": 14,
+   "n": "68",
+   "name": "BasicMed",
+   "h": "PART 68—REQUIREMENTS FOR OPERATING CERTAIN SMALL AIRCRAFT WITHOUT A MEDICAL CERTIFICATE",
+   "u": "https://www.ecfr.gov/current/title-14/part-68",
+   "file": "68-2daf6ddddf.json",
+   "sections": 6
+  },
+  {
+   "title": 14,
+   "n": "91",
+   "name": "General operating and flight rules",
+   "h": "PART 91—GENERAL OPERATING AND FLIGHT RULES",
+   "u": "https://www.ecfr.gov/current/title-14/part-91",
+   "file": "91-db229d2333.json",
+   "sections": 287
+  },
+  {
+   "title": 14,
+   "n": "141",
+   "name": "Pilot schools",
+   "h": "PART 141—PILOT SCHOOLS",
+   "u": "https://www.ecfr.gov/current/title-14/part-141",
+   "file": "141-1ddfc2fa2d.json",
+   "sections": 49
+  },
+  {
+   "title": 49,
+   "n": "830",
+   "name": "NTSB accident reporting",
+   "h": "PART 830—NOTIFICATION AND REPORTING OF AIRCRAFT ACCIDENTS OR INCIDENTS AND OVERDUE AIRCRAFT, AND PRESERVATION OF AIRCRAFT WRECKAGE, MAIL, CARGO, AND RECORDS",
+   "u": "https://www.ecfr.gov/current/title-49/part-830",
+   "file": "830-e6c15a927f.json",
+   "sections": 6
+  }
+ ]
+}
