@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pilot regs viewer</title>
+<meta name="claude:search" content="A collapsible viewer for the federal aviation regulations pilots use most: 14 CFR parts 1, 43, 61, 68, 91 and 141, plus NTSB part 830. Tap a part, then a subpart, then a section to open its text, or search by number or words. White page with sectional-chart blue and magenta. Also called an eCFR or FAR browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Collapsible, searchable federal aviation regulations for pilots.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23164a86'/%3E%3Cpath d='M8 10h16M8 16h16M8 22h10' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e141b);--ink:light-dark(#14181d,#e8ecf0);--dim:light-dark(#56606b,#9aa6b2);--line:light-dark(#d5dbe1,#2a343f);--blue:light-dark(#164a86,#8fbdf0);--mag:light-dark(#a01c60,#f08fc0);--bar:light-dark(#164a86,#12304f);--mark:light-dark(#ffe58a,#6b5310)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--blue)}:focus-visible{outline:3px solid var(--mag);outline-offset:-3px}
+header{position:sticky;top:0;z-index:3;background:var(--bar);color:#fff;padding:10px max(16px,calc(50vw - 430px))}
+header div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+h1{font-size:20px;line-height:1.2;margin:0}#asof{font-size:14px;color:#d8e5f3;text-align:right}
+form{display:flex;gap:8px;margin:0}
+#q{flex:1;height:44px;font:inherit;font-size:16px;padding:0 12px;border:0;border-radius:6px;background:var(--bg);color:var(--ink)}
+header button{height:44px;padding:0 14px;font:inherit;font-size:15px;color:#fff;background:none;border:1px solid #ffffff80;border-radius:6px;cursor:pointer;white-space:nowrap}
+main{max-width:892px;margin:auto;padding:0 16px 60px}
+#msg{margin:14px 0 0;padding:10px 12px;border:1px solid var(--mag);border-radius:6px;font-size:15px}
+[hidden]{display:none!important}
+.row{display:flex;gap:10px;align-items:baseline;width:100%;min-height:48px;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.row::before{content:"";flex:none;width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(-45deg);transition:transform .12s}
+.row[aria-expanded=true]::before{transform:translateY(-4px) rotate(45deg);border-color:var(--mag)}
+.row b{flex:none;color:var(--blue);font-weight:650;font-variant-numeric:tabular-nums}
+.row span{flex:1}.row small{flex:none;color:var(--dim);font-size:14px}
+.part>.row{font-size:19px;font-weight:600;padding-block:15px}.group>.row{font-style:italic}
+.section>.row[aria-expanded=true],.appendix>.row[aria-expanded=true]{position:sticky;top:var(--top,104px);z-index:2;font-weight:600}
+.kids{margin-left:3px;padding-left:14px;border-left:2px solid var(--line)}
+.text{padding:4px 0 18px 18px;border-bottom:1px solid var(--line);overflow-wrap:break-word}
+.text p{margin:10px 0;max-width:70ch}.l1{margin-left:1.2em!important}.l2{margin-left:2.4em!important}.l3{margin-left:3.6em!important}.l4{margin-left:4.6em!important}.l5{margin-left:5.6em!important}
+.note{margin:12px 0;padding:2px 12px;border:1px solid var(--line);border-radius:6px;font-size:16px}
+.cita{font-size:14px;color:var(--dim)}h4,h5{margin:18px 0 6px;font-size:17px}
+.scroll{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;font-size:15px}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}td{min-width:80px}caption{text-align:left;font-weight:600}
+img{max-width:100%;background:#fff}mark{background:var(--mark);color:inherit}
+.off{font-size:15px}
+#hits a{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+#hits b{color:var(--blue)}#hits p{margin:3px 0 0;font-size:15px;color:var(--dim)}#n{margin:14px 0 4px;color:var(--dim);font-size:15px}
+footer{margin-top:28px;font-size:14px;color:var(--dim)}
+@media(max-width:600px){.kids{padding-left:9px;margin-left:2px}.text{padding-left:6px}.l1{margin-left:.9em!important}.l2{margin-left:1.8em!important}.l3{margin-left:2.6em!important}.l4{margin-left:3.3em!important}.l5{margin-left:4em!important}.part>.row small{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Pilot regs</h1><span id="asof">Loading…</span></div>
+<form id="f" role="search"><input id="q" type="search" placeholder="Search: 91.213 or fuel reserve" aria-label="Search the regulations" autocomplete="off" enterkeyhint="search"><button type="button" id="shut">Collapse all</button></form>
+</header>
+<main>
+<p id="msg" hidden></p>
+<div id="hits" hidden></div>
+<div id="tree"></div>
+<footer>Unofficial copy for quick reference. Each section links to the official text on <a href="https://www.ecfr.gov" target="_blank" rel="noopener">ecfr.gov</a>. <span id="offline"></span></footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), tree=$('tree'), hits=$('hits'), q=$('q');
+const loaded={}, byId=new Map(), secs=[];
+let parts=[], terms=[];
+
+const make=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const slug=n=>n.t==='section'?'s'+n.n.replace(/[^A-Za-z0-9]+/g,'-'):'';
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+
+// ---- data
+function load(p){
+  let k=0;
+  return loaded[p.n]??=fetch('data/'+p.file).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(root=>{
+    const walk=(n,up)=>{n.up=up;n.part=p;n.id=slug(n)||'p'+p.n+'-'+(++k);byId.set(n.id,n);if('x' in n&&n.t!=='note')secs.push(n);(n.c||[]).forEach(c=>walk(c,n))};
+    root.id='part-'+p.n;root.part=p;byId.set(root.id,root);(root.c||[]).forEach(c=>walk(c,root));
+    root.el=p.el;return root;
+  }).catch(e=>{delete loaded[p.n];throw e});
+}
+const loadAll=()=>Promise.all(parts.map(load));
+
+// ---- tree
+function row(n,label,title,extra){
+  const btn=make('button',{className:'row',type:'button'});
+  btn.setAttribute('aria-expanded','false');
+  if(label)btn.append(make('b',{textContent:label}));
+  btn.append(make('span',{textContent:title}));
+  if(extra)btn.append(make('small',{textContent:extra}));
+  const el=make('div',{className:n.t||'part'},btn);
+  return [el,btn];
+}
+function span(n){ // section range inside a subpart, e.g. 91.101–91.193
+  const l=[];(function w(m){if(m.t==='section')l.push(m.n);(m.c||[]).forEach(w)})(n);
+  return l.length>1?l[0]+'–'+l.at(-1).split(/[-–]/).pop():l[0]||'';
+}
+function draw(n){
+  let label='',title=n.h;
+  if(n.t==='section')label='§ '+n.n;
+  else if(n.t==='subpart'){const m=n.h.match(/^(Subpart \w+)\s*[—–-]+\s*(.*)$/);if(m)[,label,title]=m}
+  const [el,btn]=row(n,label,title,n.c?span(n):'');
+  n.el=el;btn.onclick=()=>{terms=[];toggle(n)};
+  return el;
+}
+function open(n){
+  const btn=n.el.firstChild;
+  if(btn.getAttribute('aria-expanded')==='true')return;
+  btn.setAttribute('aria-expanded','true');
+  if(n.el.children[1]){n.el.children[1].hidden=false;return}
+  if(n.c)n.el.append(make('div',{className:'kids'},...n.c.map(draw)));
+  else{
+    const box=make('div',{className:'text'});
+    box.innerHTML=n.x||'<p>[Reserved]</p>'; // our own converter wrote this: a fixed set of tags, everything else escaped
+    crossLink(box);
+    const a=make('a',{href:n.u,target:'_blank',rel:'noopener',textContent:'Official text on ecfr.gov'});
+    box.append(make('p',{className:'off'},a));
+    n.el.append(box);
+  }
+}
+function close(n){n.el.firstChild.setAttribute('aria-expanded','false');if(n.el.children[1])n.el.children[1].hidden=true}
+function toggle(n){
+  const btn=n.el.firstChild,was=btn.getAttribute('aria-expanded')==='true';
+  if(was){
+    close(n);
+    if(n.el.getBoundingClientRect().top<$('tree').parentNode.previousElementSibling.offsetHeight)n.el.scrollIntoView();
+  }else{open(n);if(n.t==='section')history.replaceState(null,'','#'+n.id)}
+}
+function textNodes(box){const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())l.push(w.currentNode);return l}
+// § 91.213(d) becomes a link when that section is in this viewer
+function crossLink(box){
+  for(const t of textNodes(box)){
+    if(!/\d\.\d/.test(t.data)||t.parentNode.closest('a'))continue;
+    const ctx=/§/.test(t.data);if(!ctx)continue;
+    const out=[];let at=0;
+    for(const m of t.data.matchAll(/\b\d{1,3}\.\d{1,4}[a-z]?\b/g)){
+      const id='s'+m[0].replace('.','-');
+      if(!byId.has(id)||!/§[^.;:]*(?:\d\.\d[^.;:]*)*$/.test(t.data.slice(0,m.index)))continue;
+      out.push(t.data.slice(at,m.index),make('a',{href:'#'+id,textContent:m[0]}));at=m.index+m[0].length;
+    }
+    if(out.length)t.replaceWith(...out,t.data.slice(at));
+  }
+}
+function unmark(){document.querySelectorAll('mark').forEach(m=>{const p=m.parentNode;m.replaceWith(m.textContent);p.normalize()})}
+function mark(box){
+  if(!terms.length)return null;
+  const re=new RegExp(terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gi');
+  for(const t of textNodes(box)){
+    const out=[];let at=0;
+    for(const m of t.data.matchAll(re)){out.push(t.data.slice(at,m.index),make('mark',{textContent:m[0]}));at=m.index+m[0].length}
+    if(out.length)t.replaceWith(...out,t.data.slice(at));
+  }
+  const all=[...box.querySelectorAll('p,tr')],score=p=>{const s=p.textContent.toLowerCase();return terms.filter(t=>s.includes(t)).length};
+  let best=null,top=0;for(const p of all){const s=score(p);if(s>top){top=s;best=p}}
+  return best;
+}
+async function reveal(id){
+  id=decodeURIComponent(id);if(/^\d/.test(id))id='s'+id.replace(/[^A-Za-z0-9]+/g,'-');
+  const pn=(id.match(/^(?:s|part-|p)(\d+)/)||[])[1],p=parts.find(p=>p.n===pn);
+  if(!p)return;
+  try{await load(p);await loadAll().catch(()=>{})}catch{return say('That part could not be loaded. Check your connection and try again.')}
+  const n=byId.get(id);if(!n)return;
+  showTree();unmark();
+  const path=[];for(let m=n;m;m=m.up||(m!==byId.get('part-'+pn)?byId.get('part-'+pn):null))path.unshift(m);
+  path.forEach(open);
+  const hit=n.x!==undefined?mark(n.el.children[1]):null;terms=[];
+  const gap=document.querySelector('header').offsetHeight;
+  const y=e=>e.getBoundingClientRect().top+scrollY-gap;
+  scrollTo(0,hit?y(hit)-n.el.firstChild.offsetHeight-12:y(n.el));
+  n.el.firstChild.focus({preventScroll:true});
+}
+
+// ---- search
+const plain=n=>n.s??=(()=>{const d=new DOMParser().parseFromString(n.x.replace(/<\/(p|td|th|h4|h5|caption)>/g,' $&'),'text/html');d.querySelectorAll('.cita').forEach(e=>e.remove());return d.body.textContent.replace(/\s+/g,' ')})();
+let run=0;
+function showTree(){hits.hidden=true;tree.hidden=false}
+async function search(){
+  const me=++run,raw=q.value.trim().toLowerCase().replace(/^§+\s*/,'');
+  if(raw.length<2){showTree();return}
+  let missing=false;try{await loadAll()}catch{missing=true}
+  if(me!==run)return;
+  const num=(raw.match(/^(?:far |part )?(\d{1,3}(?:\.\d{0,4})?[a-z]?)(?:\(.*)?$/)||[])[1];
+  const words=[...new Set(raw.split(/\s+/).map(w=>w.replace(/^["'(]+|["'),.]+$/g,'')).filter(w=>w.length>1))];
+  const res=[];
+  for(const n of secs){
+    const nh=(n.n+' '+n.h).toLowerCase();let s=0;
+    if(num){if(n.t==='section'&&n.n===num)s=1000;else if(n.t==='section'&&n.n.startsWith(num.includes('.')?num:num+'.'))s=500}
+    if(!s&&words.length){
+      const body=plain(n).toLowerCase();
+      if(words.every(w=>nh.includes(w)||body.includes(w))){
+        s=1+words.filter(w=>nh.includes(w)).length*20+(nh.includes(raw)?60:0)+(body.includes(raw)?30:0)+Math.min(9,body.split(words[0]).length);
+      }
+    }
+    if(s)res.push([s,n]);
+  }
+  res.sort((a,b)=>b[0]-a[0]);
+  const shown=res.slice(0,80);
+  hits.replaceChildren(make('p',{id:'n',textContent:(res.length?`${res.length} section${res.length>1?'s':''} found`+(res.length>80?', best 80 shown':''):'Nothing found. Try fewer words, or a section number.')+(missing?' Some parts could not be loaded, so this may be incomplete.':'')}),
+    ...shown.map(([s,n])=>{
+      const a=make('a',{href:'#'+n.id},make('b',{textContent:n.t==='section'?'§ '+n.n+' ':''}),n.h);
+      const t=plain(n),low=t.toLowerCase();let i=low.indexOf(raw);if(i<0)i=Math.max(0,...words.slice(0,1).map(w=>low.indexOf(w)));
+      const from=i<60?0:t.indexOf(' ',i-50)+1;
+      a.append(make('p',{textContent:(from?'… ':'')+t.slice(from,from+150).trim()+(t.length>from+150?' …':'')}));
+      a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();terms=s>=500?[]:words;if(location.hash!=='#'+n.id)history.pushState(null,'','#'+n.id);reveal(n.id)};
+      return a}));
+  tree.hidden=true;hits.hidden=false;scrollTo(0,0);
+}
+let wait;q.oninput=()=>{clearTimeout(wait);wait=setTimeout(search,180)};
+$('f').onsubmit=e=>{e.preventDefault();clearTimeout(wait);search();q.blur()};
+$('shut').onclick=()=>{q.value='';run++;showTree();unmark();for(const n of byId.values())if(n.el)close(n);history.replaceState(null,'',location.pathname+location.search);scrollTo(0,0)};
+addEventListener('hashchange',()=>reveal(location.hash.slice(1)));
+addEventListener('popstate',()=>{if(location.hash)reveal(location.hash.slice(1))});
+document.addEventListener('click',e=>{const a=e.target.closest('.text a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();reveal(a.hash.slice(1))}});
+
+// ---- start
+new ResizeObserver(()=>document.documentElement.style.setProperty('--top',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
+addEventListener('claude:export',e=>e.detail.setRows('#tree',secs.map(n=>({Section:n.n,Title:n.h,Text:plain(n),Link:n.u}))));
+(async()=>{
+  let ix;
+  try{const r=await fetch('data/index.json',{cache:'no-cache'});if(!r.ok)throw 0;ix=await r.json()}
+  catch{$('asof').textContent='';return say('The regulations have not been loaded yet. If this keeps showing, run the "Update regs and publish" job on GitHub.')}
+  parts=ix.parts;
+  const d=new Date(ix.asOf+'T12:00:00'),age=(Date.now()-d)/864e5;
+  $('asof').textContent='eCFR as of '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  if(ix.note)say(ix.note);
+  else if(age>21)say(`This copy is ${Math.round(age)} days old. Check the official text before relying on it.`);
+  tree.append(...parts.map(p=>{
+    const [el,btn]=row({},p.title===49?'49 CFR '+p.n:'Part '+p.n,p.name,p.sections+' sections');
+    p.el=el;
+    btn.onclick=async()=>{try{toggle(await load(p))}catch{say('That part could not be loaded. Check your connection and try again.')}};
+    return el}));
+  if(location.hash)reveal(location.hash.slice(1));
+  loadAll().catch(()=>{});
+  try{
+    const sw=navigator.serviceWorker;await sw.register('sw.js');
+    sw.addEventListener('message',e=>{if(e.data==='saved')$('offline').textContent='Saved on this device for offline use.'});
+    (await sw.ready).active.postMessage({index:JSON.stringify(ix),files:parts.map(p=>p.file)});
+  }catch{}
+})();
+}
+</script>
+</body>
+</html>
