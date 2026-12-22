@@ -79,7 +79,9 @@ def levels(paras):
         elif len(v) > 1:
             lvl = 2
         elif v == "i":
-            nxt = next((w for _, t, w in flat[k + 1:] if not t and w in ("ii", "j")), None)
+            # In § 61.129(i) the heading shares a paragraph with (1).
+            # Its nested (i), (ii) belong to (1), not to the preceding (h).
+            nxt = next((w for _, t, w in flat[k + 1:] if not t and w in ("1", "i", "ii", "j")), None)
             lvl = 0 if last.get(0) == "h" and nxt != "ii" else 2
         else:
             lvl = 2 if last.get(2) == BEFORE.get(v) else 0
@@ -94,7 +96,7 @@ def levels(paras):
 # ---- eCFR XML -> small, safe HTML. Unknown tags are dropped but their text is kept.
 
 SIMPLE = {"I": "i", "B": "b", "SU": "sup", "SUP": "sup", "SUB": "sub", "HED": "b",
-          "HD1": "h4", "HD2": "h4", "HD3": "h5", "THEAD": "thead", "TBODY": "tbody", "TR": "tr",
+          "HD1": "h4", "HD2": "h4", "HD3": "h5", "THEAD": "thead", "TBODY": "tbody", "TFOOT": "tfoot", "TR": "tr",
           "CAPTION": "caption", "UL": "ul", "OL": "ol", "LI": "li"}
 EMPH = {"51": "sup", "52": "sub", "54": "sub", "03": "i", "04": "b", "7462": "i"}
 PARA = re.compile(r"^(P\d?|FP.*|PSPACE)$")
