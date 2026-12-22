@@ -49,6 +49,7 @@ details:not([open])>summary .cut{display:-webkit-box;-webkit-box-orient:vertical
 .text .target{background:var(--mark)}
 .key{color:var(--it);font-weight:650}
 .text .target i,.text i:has(mark),.target .key,.key:has(mark){color:var(--ink)}
+.exc:not(.target .exc,:has(mark)){color:var(--mag)}
 .l1{margin-left:1.2em!important}.l2{margin-left:2.4em!important}.l3{margin-left:3.6em!important}.l4{margin-left:4.6em!important}.l5{margin-left:5.6em!important}
 #crumb{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;height:44px;padding:0 max(12px,calc(50vw - 434px));background:var(--bg);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
 #crumb button{flex:none;height:44px;padding:0 5px;border:0;background:none;color:var(--blue);font-size:16px;font-weight:650}
@@ -257,13 +258,14 @@ function crossLink(box){
     if(out.length)t.replaceWith(...out,t.data.slice(at));
   }
 }
-// Words the regs use on purpose. Longer phrases come first; "may" is lower case only, so the month is left alone.
-const KEYS=/\b(?:[Nn]o (?:person|pilot)s?|(?:[Dd]oes|[Dd]o) not apply(?: to)?|(?:[Mm]ay|[Mm]ust|[Ss]hall) not|may|[Mm]ust|[Ss]hall)\b/g;
+// Words the regs use on purpose: rules in green, exceptions in magenta. Longer phrases come first;
+// "may" is lower case only, so the month is left alone.
+const KEYS=/\b(?:[Nn]o (?!longer|later|less|more)(?:[a-z-]+ ){1,5}?(?:may|shall)|[Nn]o (?:person|pilot)s?|[Ee]xcept|[Uu]nless|[Oo]nly if|(?:[Dd]oes|[Dd]o) not apply(?: to)?|(?:[Mm]ay|[Mm]ust|[Ss]hall) not|may|[Mm]ust|[Ss]hall)\b/g;
 function keyWords(box){
   for(const t of textNodes(box)){
     if(t.parentElement.closest('i,a,.cita,.lab'))continue;
     const out=[];let at=0;
-    for(const m of t.data.matchAll(KEYS)){out.push(t.data.slice(at,m.index),make('span',{className:'key',textContent:m[0]}));at=m.index+m[0].length}
+    for(const m of t.data.matchAll(KEYS)){out.push(t.data.slice(at,m.index),make('span',{className:/^(except|unless|only if)$/i.test(m[0])?'key exc':'key',textContent:m[0]}));at=m.index+m[0].length}
     if(out.length)t.replaceWith(...out,t.data.slice(at));
   }
 }
