@@ -8,7 +8,7 @@
 <meta name="description" content="Collapsible, searchable federal aviation regulations for pilots.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23164a86'/%3E%3Cpath d='M8 10h16M8 16h16M8 22h10' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e141b);--ink:light-dark(#14181d,#e8ecf0);--dim:light-dark(#56606b,#9aa6b2);--line:light-dark(#d5dbe1,#2a343f);--blue:light-dark(#164a86,#8fbdf0);--mag:light-dark(#a01c60,#f08fc0);--bar:light-dark(#164a86,#12304f);--mark:light-dark(#ffe58a,#6b5310)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e141b);--ink:light-dark(#14181d,#e8ecf0);--dim:light-dark(#56606b,#9aa6b2);--line:light-dark(#d5dbe1,#2a343f);--blue:light-dark(#164a86,#8fbdf0);--mag:light-dark(#a01c60,#f08fc0);--bar:light-dark(#164a86,#12304f);--mark:light-dark(#ffe58a,#6b5310);--it:light-dark(#66707b,#a3adb8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -28,18 +28,30 @@ main{max-width:892px;margin:auto;padding:0 16px 60px}
 .row b{flex:none;color:var(--blue);font-weight:650;font-variant-numeric:tabular-nums}
 .row span{flex:1}.row small{flex:none;color:var(--dim);font-size:14px}
 .part>.row{font-size:19px;font-weight:600;padding-block:15px}.group>.row{font-style:italic}
-.section>.row[aria-expanded=true],.appendix>.row[aria-expanded=true]{position:sticky;top:var(--top,104px);z-index:2;font-weight:600}
+.section>.row[aria-expanded=true],.appendix>.row[aria-expanded=true]{font-weight:600}
+.part,.subpart,.group,.section,.appendix,.note{scroll-margin-top:var(--top,104px)}
 .kids{margin-left:3px;padding-left:14px;border-left:2px solid var(--line)}
 .text{padding:4px 0 18px 18px;border-bottom:1px solid var(--line);overflow-wrap:break-word}
 .fold-all{display:block;margin:8px 0 10px auto;padding:7px 12px;background:var(--bg);color:var(--blue);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:15px;cursor:pointer}
-.text summary{list-style:none;position:relative;max-width:70ch;padding:10px 0 10px 22px;cursor:pointer;color:var(--blue);border-bottom:1px solid var(--line)}
+.text i{color:var(--it)}
+.text p{margin:12px 0;max-width:70ch}
+.text summary{list-style:none;position:relative;max-width:72ch;padding:11px 26px 11px 0;cursor:pointer;border-bottom:1px solid var(--line)}
 .text summary::-webkit-details-marker{display:none}
-.text summary::before{content:"";position:absolute;top:1.05em;left:2px;width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(-45deg)}
-.text details[open]>summary::before{transform:translateY(-2px) rotate(45deg);border-color:var(--mag)}
-.text details[open]>summary{color:var(--ink)}
-.text:has(details)>p:not(.off,.cita),.text details>p{padding-left:22px}
+.text summary::after{content:"";position:absolute;top:1.15em;right:6px;width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.text details[open]>summary::after{transform:rotate(45deg);border-color:var(--mag)}
+.item{display:grid;grid-template-columns:minmax(2em,max-content) minmax(0,1fr);column-gap:8px}
+.lab{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}.text .lab i{color:inherit}
+details:not([open])>summary .rest{display:none}
+details:not([open])>summary .short::after{content:" …";color:var(--dim)}
+details:not([open])>summary .cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .text .target{background:var(--mark)}
-.text p{margin:10px 0;max-width:70ch}.l1{margin-left:1.2em!important}.l2{margin-left:2.4em!important}.l3{margin-left:3.6em!important}.l4{margin-left:4.6em!important}.l5{margin-left:5.6em!important}
+.text .target i,.text i:has(mark){color:var(--ink)}
+.l1{margin-left:1.2em!important}.l2{margin-left:2.4em!important}.l3{margin-left:3.6em!important}.l4{margin-left:4.6em!important}.l5{margin-left:5.6em!important}
+#crumb{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;height:44px;padding:0 max(12px,calc(50vw - 434px));background:var(--bg);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
+#crumb button{flex:none;height:44px;padding:0 5px;border:0;background:none;color:var(--blue);font-size:16px;font-weight:650}
+#crumb button:only-child,#crumb .long{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}#crumb span{flex:none;color:var(--dim)}
+#gq{width:100%;height:44px;margin:8px 0 4px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--dim);border-radius:6px}
+.az{display:flex;flex-wrap:wrap;margin:0 -4px 6px}.az button{min-width:40px;height:44px;border:0;background:none;color:var(--blue);font:inherit;font-weight:650;cursor:pointer}
 .note{margin:12px 0;padding:2px 12px;border:1px solid var(--line);border-radius:6px;font-size:16px}
 .cita{font-size:14px;color:var(--dim)}h4,h5{margin:18px 0 6px;font-size:17px}
 .scroll{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;font-size:15px}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}td{min-width:80px}caption{text-align:left;font-weight:600}
@@ -49,7 +61,7 @@ img{max-width:100%;background:#fff}mark{background:var(--mark);color:inherit}
 #hits b{color:var(--blue)}#hits p{margin:3px 0 0;font-size:15px;color:var(--dim)}#n{margin:14px 0 4px;color:var(--dim);font-size:15px}
 footer{margin-top:28px;font-size:14px;color:var(--dim)}
 @media(max-width:600px){
-  .kids{padding-left:9px;margin-left:2px}.text{padding-left:6px}.l1{margin-left:.9em!important}.l2{margin-left:1.8em!important}.l3{margin-left:2.6em!important}.l4{margin-left:3.3em!important}.l5{margin-left:4em!important}.part>.row small{display:none}
+  .kids{padding-left:9px;margin-left:2px}.text{padding-left:6px}.l1{margin-left:.8em!important}.l2{margin-left:1.6em!important}.l3{margin-left:2.4em!important}.l4{margin-left:3em!important}.l5{margin-left:3.6em!important}.part>.row small{display:none}
   .row span{overflow-wrap:anywhere}
   .subpart>.row:has(b){display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px}
   .subpart>.row:has(b) span{grid-column:2/-1;grid-row:2}
@@ -61,6 +73,7 @@ footer{margin-top:28px;font-size:14px;color:var(--dim)}
 <header>
 <div><h1>Pilot regs</h1><span id="asof">Loading…</span></div>
 <form id="f" role="search"><input id="q" type="search" placeholder="Search: 91.213 or fuel reserve" aria-label="Search the regulations" autocomplete="off" enterkeyhint="search"><button type="button" id="shut">Collapse all</button></form>
+<nav id="crumb" aria-label="Where you are" hidden></nav>
 </header>
 <main>
 <p id="msg" hidden></p>
@@ -88,6 +101,88 @@ function load(p){
   }).catch(e=>{delete loaded[p.n];throw e});
 }
 const loadAll=()=>Promise.all(parts.map(load));
+
+// ---- reading layout (display only: the reg text itself is never changed)
+const LABEL=/^\s*(\((?:<i>)?\w+(?:<\/i>)?\))\s*/, HEAD=/^<i>[^<]+<\/i>(?:<su[bp]>[^<]*<\/su[bp]>|\/[A-Z])*[.,:]?/;
+function shortForm(h,term){ // a closed row shows the reg's own heading, or else its first two lines
+  const m=h.match(HEAD)?.[0]||(term&&h.match(/^[A-Z][\w -]+?(?= (?:is|means) )/)?.[0]), rest=m&&h.slice(m.length);
+  if(!m||!(term||/[.:\u2014]\s*<\/i>$|<\/i>[.:]$/.test(m)||/^\s*\u2014/.test(rest)))return '<span class="cut">'+h+'</span>';
+  return rest.trim()?'<span class="short">'+m+'<span class="rest">'+rest+'</span></span>':h;
+}
+function shape(box,n){
+  for(const e of box.querySelectorAll('p,summary')){
+    if(e.closest('table,.cita'))continue;
+    const h=e.innerHTML,m=h.match(LABEL),body=m?h.slice(m[0].length):h,fold=e.tagName==='SUMMARY';
+    if(m){e.classList.add('item');e.innerHTML='<span class="lab">'+m[1]+' </span><span class="tx">'+(fold?shortForm(body):body)+'</span>'}
+    else if(fold)e.innerHTML=shortForm(body);
+  }
+  if(n.id==='s1-1')glossary(box);
+}
+function glossary(box){ // one closed row per defined term; whatever follows a term stays with it
+  let cur=null;const used=new Set();
+  for(const e of [...box.children]){
+    const h=e.innerHTML,top=e.tagName==='P'&&!e.className;
+    if(e.matches('.cita')||(top&&/^For <b>Federal Register/.test(h))){cur=null;continue}
+    if(top&&(HEAD.test(h)||/^[A-Z][\w -]+? (is|means) (a|an|the) /.test(h))){
+      const s=make('summary');s.innerHTML=shortForm(h,true);
+      const c=s.cloneNode(true);c.querySelector('.rest')?.remove();
+      const name=c.textContent.trim().replace(/[.,:]$/,'');
+      let id='d-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');while(used.has(id))id+='-2';used.add(id);
+      cur=make('details',{className:'term',id},s);cur.dataset.term=name;e.replaceWith(cur);
+    }else if(cur)cur.append(e);
+  }
+}
+let termList;
+function terms11(){ // [{name,id,text}] for the main search
+  const n=byId.get('s1-1');if(!n)return [];
+  return termList??=(()=>{const b=make('div');b.innerHTML=n.x;glossary(b);return [...b.querySelectorAll('.term')].map(d=>({name:d.dataset.term,id:d.id,text:d.textContent.replace(/\s+/g,' ')}))})();
+}
+function glossaryTools(box){
+  const all=[...box.querySelectorAll('.term')],none=make('p',{textContent:'No term matches. The search at the top of the page also looks inside definitions.',hidden:true});
+  const inp=make('input',{id:'gq',type:'search',placeholder:`Filter ${all.length} terms`,autocomplete:'off'});inp.setAttribute('aria-label','Filter terms');
+  const az=make('div',{className:'az'}),first=new Map();
+  for(const d of all){const c=d.dataset.term[0].toUpperCase();if(!first.has(c))first.set(c,d)}
+  for(const [c,d] of first)az.append(make('button',{type:'button',textContent:c,onclick:()=>jump(d)}));
+  inp.oninput=()=>{const w=inp.value.trim().toLowerCase().split(/\s+/);let k=0;
+    for(const d of all){const ok=w.every(x=>d.dataset.term.toLowerCase().includes(x));d.hidden=!ok;k+=ok}
+    none.hidden=k>0;az.hidden=!!inp.value.trim()};
+  box.prepend(inp,az,none);
+  return ()=>{inp.value='';inp.oninput()};
+}
+
+// ---- where you are: a pinned "§ 61.129 › (a) › (3)" once the section title has scrolled away
+const bar=$('crumb'),topH=()=>document.querySelector('header').offsetHeight,CRUMB=44;
+const jump=e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-topH()-CRUMB-8);
+let crumbKey='',due=false;
+function crumbs(){
+  due=false;
+  const line=topH()+CRUMB+16,path=[];
+  const sec=tree.hidden?null:[...tree.querySelectorAll('.section,.appendix')].find(e=>{const r=e.getBoundingClientRect();return e.children[1]&&!e.children[1].hidden&&r.top+e.firstChild.offsetHeight<topH()+4&&r.bottom>line});
+  if(sec){
+    const b=sec.firstChild.querySelector('b'),t=sec.firstChild.querySelector('span').textContent;
+    path.push([b?b.textContent:t.split('\u2014')[0],sec]);
+    let box=sec.children[1];
+    while(box){
+      let at=null;
+      for(const e of box.children){
+        if(!e.matches('p.item,details')||e.hidden)continue;
+        if(e.getBoundingClientRect().top>line)break;
+        at=e;
+      }
+      if(!at)break;
+      const own=at.tagName==='DETAILS'?at.firstChild:at,l=at.dataset.term||own.querySelector(':scope>.lab')?.textContent.trim();
+      if(l)path.push([l,at]);
+      box=at.tagName==='DETAILS'&&at.open?at:null;
+    }
+    if(path.length===1&&b)path[0][0]+=' '+t;
+  }
+  const key=path.map(x=>x[0]).join('|');if(key===crumbKey)return;crumbKey=key;
+  bar.hidden=!path.length;
+  bar.replaceChildren(...path.flatMap(([l,e],i)=>[...(i?[make('span',{textContent:'\u203a'})]:[]),make('button',{type:'button',textContent:l,className:l.length>14?'long':'',onclick:()=>e===path[0][1]?e.scrollIntoView():jump(e)})]));
+}
+const look=()=>{if(!due){due=true;requestAnimationFrame(crumbs)}};
+addEventListener('scroll',look,{passive:true});addEventListener('resize',look);
+document.addEventListener('toggle',look,true);document.addEventListener('click',look);
 
 // ---- tree
 function row(n,label,title,extra){
@@ -120,9 +215,10 @@ function open(n){
   else{
     const box=make('div',{className:'text'});
     box.innerHTML=n.x||'<p>[Reserved]</p>'; // our own converter wrote this: a fixed set of tags, everything else escaped
-    crossLink(box);
+    shape(box,n);crossLink(box);
     const folds=box.querySelectorAll('details');
-    if(folds.length){
+    if(n.id==='s1-1')n.clear=glossaryTools(box);
+    else if(folds.length){
       const all=make('button',{type:'button',className:'fold-all'});
       const expanded=()=>!box.querySelector('details:not([open])');
       const label=()=>{all.textContent=expanded()?'Collapse paragraphs':'Expand all paragraphs'};
@@ -186,13 +282,15 @@ function mark(box){
     for(const m of t.data.matchAll(re)){out.push(t.data.slice(at,m.index),make('mark',{textContent:m[0]}));at=m.index+m[0].length}
     if(out.length)t.replaceWith(...out,t.data.slice(at));
   }
-  for(const m of box.querySelectorAll('mark'))unfold(m);
+  if(!box.querySelector('.term'))for(const m of box.querySelectorAll('mark'))unfold(m);
   const all=[...box.querySelectorAll('summary,p:not(.off),tr')],score=p=>{const s=p.textContent.toLowerCase();return terms.filter(t=>s.includes(t)).length};
   let best=null,top=0;for(const p of all){const s=score(p);if(s>top){top=s;best=p}}
+  if(best)unfold(best);
   return best;
 }
 async function reveal(id){
   id=decodeURIComponent(id);
+  const term=/^d-/.test(id)?id:'';if(term)id='s1-1';
   const suffix=id.match(/(?:\(\w+\))+$/)?.[0]||'';
   if(suffix)id=id.slice(0,-suffix.length);
   if(/^\d/.test(id))id='s'+id.replace(/[^A-Za-z0-9]+/g,'-');
@@ -204,10 +302,12 @@ async function reveal(id){
   const path=[];for(let m=n;m;m=m.up||(m!==byId.get('part-'+pn)?byId.get('part-'+pn):null))path.unshift(m);
   path.forEach(open);
   const box=n.el.children[1];
-  const hit=n.x!==undefined?(suffix?paragraph(box,suffix):mark(box)):null;terms=[];
-  const gap=document.querySelector('header').offsetHeight;
-  const y=e=>e.getBoundingClientRect().top+scrollY-gap;
-  scrollTo(0,hit?y(hit)-n.el.firstChild.offsetHeight-12:y(n.el));
+  n.clear?.();
+  let hit=null;
+  if(term){const d=$(term);if(d){d.open=true;hit=d.firstChild;hit.classList.add('target')}}
+  else if(n.x!==undefined)hit=suffix?paragraph(box,suffix):mark(box);
+  terms=[];
+  if(hit)jump(hit);else n.el.scrollIntoView();
   n.el.firstChild.focus({preventScroll:true});
 }
 
@@ -236,7 +336,13 @@ async function search(){
   }
   res.sort((a,b)=>b[0]-a[0]);
   const shown=res.slice(0,80);
-  hits.replaceChildren(make('p',{id:'n',textContent:(res.length?`${res.length} section${res.length>1?'s':''} found`+(res.length>80?', best 80 shown':''):'Nothing found. Try fewer words, or a section number.')+(missing?' Some parts could not be loaded, so this may be incomplete.':'')}),
+  const defs=num?[]:terms11().map(d=>{const t=d.name.toLowerCase();return [t===raw?3:t.startsWith(raw)?2:words.length&&words.every(w=>t.includes(w))?1:0,d]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,5);
+  hits.replaceChildren(make('p',{id:'n',textContent:(defs.length?`${defs.length} definition${defs.length>1?'s':''}, `:'')+(res.length?`${res.length} section${res.length>1?'s':''} found`+(res.length>80?', best 80 shown':''):'Nothing found. Try fewer words, or a section number.')+(missing?' Some parts could not be loaded, so this may be incomplete.':'')}),
+    ...defs.map(([,d])=>{
+      const a=make('a',{href:'#'+d.id},make('b',{textContent:d.name}),' (definition)');
+      a.append(make('p',{textContent:d.text.slice(0,150).trim()+(d.text.length>150?' …':'')}));
+      a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();terms=[];if(location.hash!=='#'+d.id)history.pushState(null,'','#'+d.id);reveal(d.id)};
+      return a}),
     ...shown.map(([s,n])=>{
       const id=n.id+(s===1000?q.value.trim().match(/(?:\(\w+\))+$/)?.[0]||'':'');
       const a=make('a',{href:'#'+id},make('b',{textContent:n.t==='section'?'§ '+n.n+' ':''}),n.h);

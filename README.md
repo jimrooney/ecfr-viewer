@@ -38,7 +38,8 @@ Edit `PARTS` at the top of `scripts/update.py` and push.
 
 ## Files
 
-- `site/index.html`: the viewer
+- `site/index.html`: the viewer. Closed paragraphs show the reg's own heading or its first two lines, and 1.1 is shown as a
+  glossary. That is display only: the text in `site/data/` is never shortened.
 - `site/sw.js`: keeps an offline copy on the device
 - `site/data/`: generated, don't edit by hand
 - `scripts/update.py`: downloads from the eCFR API and converts the XML
