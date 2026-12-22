@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pilot regs viewer</title>
-<meta name="claude:search" content="A collapsible viewer for the federal aviation regulations pilots use most: 14 CFR parts 1, 43, 61, 68, 91 and 141, plus NTSB part 830. Tap a part, then a subpart, then a section to open its text, or search by number or words. White page with sectional-chart blue and magenta. Also called an eCFR or FAR browser.">
+<meta name="claude:search" content="A collapsible viewer for the federal aviation regulations pilots use most: 14 CFR parts 1, 43, 61, 68, 91, 119 and 141, plus NTSB part 830 and FAA advisory circulars. Tap a part, then a subpart, then a section to open its text, or search by number or words. White page with sectional-chart blue and magenta. Also called an eCFR or FAR browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Collapsible, searchable federal aviation regulations for pilots.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23164a86'/%3E%3Cpath d='M8 10h16M8 16h16M8 22h10' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
@@ -28,8 +28,8 @@ main{max-width:892px;margin:auto;padding:0 16px 60px}
 .row b{flex:none;color:var(--blue);font-weight:650;font-variant-numeric:tabular-nums}
 .row span{flex:1}.row small{flex:none;color:var(--dim);font-size:14px}
 .part>.row{font-size:19px;font-weight:600;padding-block:15px}.group>.row{font-style:italic}
-.section>.row[aria-expanded=true],.appendix>.row[aria-expanded=true]{font-weight:600}
-.part,.subpart,.group,.section,.appendix,.note{scroll-margin-top:var(--top,104px)}
+.section>.row[aria-expanded=true],.appendix>.row[aria-expanded=true],.advisory>.row[aria-expanded=true]{font-weight:600}
+.part,.subpart,.group,.section,.appendix,.advisory,.note{scroll-margin-top:var(--top,104px)}
 .kids{margin-left:3px;padding-left:14px;border-left:2px solid var(--line)}
 .text{padding:4px 0 18px 18px;border-bottom:1px solid var(--line);overflow-wrap:break-word}
 .fold-all{display:block;margin:8px 0 10px auto;padding:7px 12px;background:var(--bg);color:var(--blue);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:15px;cursor:pointer}
@@ -76,14 +76,14 @@ footer{margin-top:28px;font-size:14px;color:var(--dim)}
 <body>
 <header>
 <div><h1>Pilot regs</h1><span id="asof">Loading…</span></div>
-<form id="f" role="search"><input id="q" type="search" placeholder="Search: 91.213 or fuel reserve" aria-label="Search the regulations" autocomplete="off" enterkeyhint="search"><button type="button" id="shut">Collapse all</button></form>
+<form id="f" role="search"><input id="q" type="search" placeholder="Search: 91.213, AC 120-12A, holding out" aria-label="Search regulations and advisory circulars" autocomplete="off" enterkeyhint="search"><button type="button" id="shut">Collapse all</button></form>
 <nav id="crumb" aria-label="Where you are" hidden></nav>
 </header>
 <main>
 <p id="msg" hidden></p>
 <div id="hits" hidden></div>
 <div id="tree"></div>
-<footer>Unofficial copy for quick reference. Each section links to the official text on <a href="https://www.ecfr.gov" target="_blank" rel="noopener">ecfr.gov</a>. <span id="offline"></span></footer>
+<footer>Unofficial copy for quick reference. Each regulation links to <a href="https://www.ecfr.gov" target="_blank" rel="noopener">ecfr.gov</a>; advisory circulars are guidance and link to the original FAA PDFs. <span id="offline"></span></footer>
 </main>
 <script>
 {
@@ -92,7 +92,7 @@ const loaded={}, byId=new Map(), secs=[];
 let parts=[], terms=[];
 
 const make=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
-const slug=n=>n.t==='section'?'s'+n.n.replace(/[^A-Za-z0-9]+/g,'-'):'';
+const slug=n=>n.t==='advisory'?'ac-'+n.n.toLowerCase():n.t==='section'?'s'+n.n.replace(/[^A-Za-z0-9]+/g,'-'):'';
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 
 // ---- data
@@ -161,7 +161,7 @@ let crumbKey='',due=false;
 function crumbs(){
   due=false;
   const line=topH()+CRUMB+16,path=[];
-  const sec=tree.hidden?null:[...tree.querySelectorAll('.section,.appendix')].find(e=>{const r=e.getBoundingClientRect();return e.children[1]&&!e.children[1].hidden&&r.top+e.firstChild.offsetHeight<topH()+4&&r.bottom>line});
+  const sec=tree.hidden?null:[...tree.querySelectorAll('.section,.appendix,.advisory')].find(e=>{const r=e.getBoundingClientRect();return e.children[1]&&!e.children[1].hidden&&r.top+e.firstChild.offsetHeight<topH()+4&&r.bottom>line});
   if(sec){
     const b=sec.firstChild.querySelector('b'),t=sec.firstChild.querySelector('span').textContent;
     path.push([b?b.textContent:t.split('\u2014')[0],sec]);
@@ -205,6 +205,7 @@ function span(n){ // section range inside a subpart, e.g. 91.101–91.193
 function draw(n){
   let label='',title=n.h;
   if(n.t==='section')label='§ '+n.n;
+  else if(n.t==='advisory')label='AC '+n.n;
   else if(n.t==='subpart'){const m=n.h.match(/^(Subpart \w+)\s*[—–-]+\s*(.*)$/);if(m)[,label,title]=m}
   const [el,btn]=row(n,label,title,n.c?span(n):'');
   n.el=el;btn.onclick=()=>{terms=[];toggle(n)};
@@ -219,7 +220,7 @@ function open(n){
   else{
     const box=make('div',{className:'text'});
     box.innerHTML=n.x||'<p>[Reserved]</p>'; // our own converter wrote this: a fixed set of tags, everything else escaped
-    shape(box,n);crossLink(box);keyWords(box);
+    shape(box,n);crossLink(box);if(n.t!=='advisory')keyWords(box);
     const folds=box.querySelectorAll('details');
     if(n.id==='s1-1')n.clear=glossaryTools(box);
     else if(folds.length){
@@ -230,8 +231,12 @@ function open(n){
       box.addEventListener('toggle',label,true);
       label();box.prepend(all);
     }
-    const a=make('a',{href:n.u,target:'_blank',rel:'noopener',textContent:'Official text on ecfr.gov'});
-    box.append(make('p',{className:'off'},a));
+    const advisory=n.t==='advisory';
+    const a=make('a',{href:n.u,target:'_blank',rel:'noopener',textContent:advisory?'Original PDF on faa.gov':'Official text on ecfr.gov'});
+    if(advisory){
+      const info=make('a',{href:n.info,target:'_blank',rel:'noopener',textContent:'FAA revision and status'});
+      box.prepend(make('p',{className:'off'},'FAA guidance — not a regulation. Searchable PDF text may contain extraction/OCR errors; refer to the original for exact wording and figures. ',a,' · ',info));
+    }else box.append(make('p',{className:'off'},a));
     n.el.append(box);
   }
 }
@@ -241,7 +246,7 @@ function toggle(n){
   if(was){
     close(n);
     if(n.el.getBoundingClientRect().top<$('tree').parentNode.previousElementSibling.offsetHeight)n.el.scrollIntoView();
-  }else{open(n);if(n.t==='section')history.replaceState(null,'','#'+n.id)}
+  }else{open(n);if(n.t==='section'||n.t==='advisory')history.replaceState(null,'','#'+n.id)}
 }
 function textNodes(box){const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())l.push(w.currentNode);return l}
 // § 91.213(d) becomes a link when that section is in this viewer
@@ -309,7 +314,7 @@ async function reveal(id){
   const suffix=id.match(/(?:\(\w+\))+$/)?.[0]||'';
   if(suffix)id=id.slice(0,-suffix.length);
   if(/^\d/.test(id))id='s'+id.replace(/[^A-Za-z0-9]+/g,'-');
-  const pn=(id.match(/^(?:s|part-|p)(\d+)/)||[])[1],p=parts.find(p=>p.n===pn);
+  const pn=id==='part-ac'||id.startsWith('ac-')?'ac':(id.match(/^(?:s|part-|p)(\d+)/)||[])[1],p=parts.find(p=>p.n===pn);
   if(!p)return;
   try{await load(p);await loadAll().catch(()=>{})}catch{return say('That part could not be loaded. Check your connection and try again.')}
   const n=byId.get(id);if(!n)return;
@@ -339,7 +344,8 @@ async function search(){
   const words=[...new Set(raw.split(/\s+/).map(w=>w.replace(/^["'(]+|["'),.]+$/g,'')).filter(w=>w.length>1))];
   const res=[];
   for(const n of secs){
-    const nh=(n.n+' '+n.h).toLowerCase();let s=0;
+    const nh=((n.t==='advisory'?'AC ':'')+n.n+' '+n.h).toLowerCase();let s=0;
+    if(n.t==='advisory'&&raw.replace(/^ac\s+/, '')===n.n.toLowerCase())s=900;
     if(num){if(n.t==='section'&&n.n===num)s=1000;else if(n.t==='section'&&n.n.startsWith(num.includes('.')?num:num+'.'))s=500}
     if(!s&&words.length){
       const body=plain(n).toLowerCase();
@@ -352,7 +358,7 @@ async function search(){
   res.sort((a,b)=>b[0]-a[0]);
   const shown=res.slice(0,80);
   const defs=num?[]:terms11().map(d=>{const t=d.name.toLowerCase();return [t===raw?3:t.startsWith(raw)?2:words.length&&words.every(w=>t.includes(w))?1:0,d]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,5);
-  hits.replaceChildren(make('p',{id:'n',textContent:(defs.length?`${defs.length} definition${defs.length>1?'s':''}, `:'')+(res.length?`${res.length} section${res.length>1?'s':''} found`+(res.length>80?', best 80 shown':''):'Nothing found. Try fewer words, or a section number.')+(missing?' Some parts could not be loaded, so this may be incomplete.':'')}),
+  hits.replaceChildren(make('p',{id:'n',textContent:(defs.length?`${defs.length} definition${defs.length>1?'s':''}, `:'')+(res.length?`${res.length} result${res.length>1?'s':''} found`+(res.length>80?', best 80 shown':''):'Nothing found. Try fewer words, or a section number.')+(missing?' Some parts could not be loaded, so this may be incomplete.':'')}),
     ...defs.map(([,d])=>{
       const a=make('a',{href:'#'+d.id},make('b',{textContent:d.name}),' (definition)');
       a.append(make('p',{textContent:d.text.slice(0,150).trim()+(d.text.length>150?' …':'')}));
@@ -360,7 +366,7 @@ async function search(){
       return a}),
     ...shown.map(([s,n])=>{
       const id=n.id+(s===1000?q.value.trim().match(/(?:\(\w+\))+$/)?.[0]||'':'');
-      const a=make('a',{href:'#'+id},make('b',{textContent:n.t==='section'?'§ '+n.n+' ':''}),n.h);
+      const a=make('a',{href:'#'+id},make('b',{textContent:n.t==='section'?'§ '+n.n+' ':n.t==='advisory'?'AC '+n.n+' ':''}),n.h);
       const t=plain(n),low=t.toLowerCase();let i=low.indexOf(raw);if(i<0)i=Math.max(0,...words.slice(0,1).map(w=>low.indexOf(w)));
       const from=i<60?0:t.indexOf(' ',i-50)+1;
       a.append(make('p',{textContent:(from?'… ':'')+t.slice(from,from+150).trim()+(t.length>from+150?' …':'')}));
@@ -387,13 +393,13 @@ addEventListener('claude:export',e=>e.detail.setRows('#tree',secs.map(n=>({Secti
   let ix;
   try{const r=await fetch('data/index.json',{cache:'no-cache'});if(!r.ok)throw 0;ix=await r.json()}
   catch{$('asof').textContent='';return say('The regulations have not been loaded yet. If this keeps showing, run the "Update regs and publish" job on GitHub.')}
-  parts=ix.parts;
+  parts=ix.advisories?[...ix.parts,ix.advisories]:ix.parts;
   const d=new Date(ix.asOf+'T12:00:00'),age=(Date.now()-d)/864e5;
   $('asof').textContent='eCFR as of '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   if(ix.note)say(ix.note);
   else if(age>21)say(`This copy is ${Math.round(age)} days old. Check the official text before relying on it.`);
   tree.append(...parts.map(p=>{
-    const [el,btn]=row({},p.title===49?'49 CFR '+p.n:'Part '+p.n,p.name,p.sections+' sections');
+    const [el,btn]=row({},p.n==='ac'?'ACs':p.title===49?'49 CFR '+p.n:'Part '+p.n,p.name,p.n==='ac'?p.documents+' documents · checked '+p.checked:p.sections+' sections');
     p.el=el;
     btn.onclick=async()=>{try{toggle(await load(p))}catch{say('That part could not be loaded. Check your connection and try again.')}};
     return el}));
