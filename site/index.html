@@ -40,7 +40,12 @@ img{max-width:100%;background:#fff}mark{background:var(--mark);color:inherit}
 #hits a{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 #hits b{color:var(--blue)}#hits p{margin:3px 0 0;font-size:15px;color:var(--dim)}#n{margin:14px 0 4px;color:var(--dim);font-size:15px}
 footer{margin-top:28px;font-size:14px;color:var(--dim)}
-@media(max-width:600px){.kids{padding-left:9px;margin-left:2px}.text{padding-left:6px}.l1{margin-left:.9em!important}.l2{margin-left:1.8em!important}.l3{margin-left:2.6em!important}.l4{margin-left:3.3em!important}.l5{margin-left:4em!important}.part>.row small{display:none}}
+@media(max-width:600px){
+  .kids{padding-left:9px;margin-left:2px}.text{padding-left:6px}.l1{margin-left:.9em!important}.l2{margin-left:1.8em!important}.l3{margin-left:2.6em!important}.l4{margin-left:3.3em!important}.l5{margin-left:4em!important}.part>.row small{display:none}
+  .row span{overflow-wrap:anywhere}
+  .subpart>.row:has(b){display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px}
+  .subpart>.row:has(b) span{grid-column:2/-1;grid-row:2}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
