@@ -1,6 +1,6 @@
 # Pilot regs viewer (ecfr.jimrooney.com)
 
-Collapsible, searchable copy of the regs pilots use: 14 CFR 1, 43, 61, 68, 91, 141 and 49 CFR 830 (NTSB).
+Collapsible, searchable copy of the regs pilots use: 14 CFR 1, 43, 61, 68, 91, 119, 141 and 49 CFR 830 (NTSB). Also includes a searchable FAA advisory circulars collection.
 Standalone site with no build step and no dependencies.
 
 Tap a paragraph with a chevron to show its subparagraphs or table. **Expand all paragraphs** opens
@@ -36,6 +36,21 @@ If eCFR refuses GitHub's servers, run it on a PC (Python 3.9+), then commit and 
 
 Edit `PARTS` at the top of `scripts/update.py` and push.
 
+## Advisory circulars
+
+AC 43-12A (Change 1), AC 61-142 (Editorial Update), and AC 120-12A are included
+as separately labelled guidance, not regulations. Search by AC number or words,
+or expand the FAA Advisory Circulars collection. The viewer saves the extracted
+PDF text offline and links to the official PDF and FAA revision/status page.
+Some PDFs are scanned; the extraction can contain OCR errors or omit figures.
+Always check the original PDF for exact wording or visual material.
+
+Edit `ADVISORIES` in `scripts/advisories.py` to add documents. Refreshing the text
+requires Poppler's `pdftotext` on PATH. The existing update command refreshes ACs
+when it is available; if download or extraction fails, the previous AC snapshot
+is kept (the collection displays its last successful check date). The viewer
+itself needs no new dependencies.
+
 ## Files
 
 - `site/index.html`: the viewer. Closed paragraphs show the reg's own heading or its first two lines, and 1.1 is shown as a
@@ -43,3 +58,4 @@ Edit `PARTS` at the top of `scripts/update.py` and push.
 - `site/sw.js`: keeps an offline copy on the device
 - `site/data/`: generated, don't edit by hand
 - `scripts/update.py`: downloads from the eCFR API and converts the XML
+- `scripts/advisories.py`: imports searchable FAA AC PDF text
